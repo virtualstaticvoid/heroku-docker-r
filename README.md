@@ -207,8 +207,9 @@ the step when the respective file is detected.
   Maintaining compatibility with the [heroku-buildpack-r][buildpackr], the `init.R` file is
   still supported and is used to install any R packages or config R as necessary.
 
-  In addition, an R helper function, called `helper.installPackages` is provided to simplify
-  installing R packages. The function takes a list of R package names to install.
+  In addition, an R helper function, called `helpers.installPackages` is provided to simplify
+  installing R packages. The function takes a list of R package names to install, and fails the
+  build if any of them can't be installed (unlike `install.packages`, which only gives a warning).
 
   During the deployment process, the existence of the `./init.R` file will cause the
   script to be executed in R.
@@ -234,7 +235,7 @@ the step when the respective file is detected.
   ```
   libgmp10
   libgmp3-dev
-  libmpfr4
+  libmpfr6
   libmpfr-dev
   ```
 
@@ -374,12 +375,18 @@ available on [GitHub Container Registry][ghcr], including:
 
 | Ubuntu Version | R Version | Base Tag      | Build Tag     | Shiny Tag     | Plumber Tag     |
 |----------------|-----------|---------------|---------------|---------------|-----------------|
-| `22.04`        | `4.4.2`   | `latest`      | `build`       | `shiny`       | `plumber`       |
+| `26.04`        | `4.6.2`   | `latest`      | `build`       | `shiny`       | `plumber`       |
+| `26.04`        | `4.6.2`   |               | `4.6.2-build` | `4.6.2-shiny` | `4.6.2-plumber` |
+| `24.04`        | `4.5.3`   |               | `4.5.3-build` | `4.5.3-shiny` | `4.5.3-plumber` |
+| `24.04`        | `4.4.3`   |               | `4.4.3-build` | `4.4.3-shiny` | `4.4.3-plumber` |
 | `22.04`        | `4.4.2`   |               | `4.4.2-build` | `4.4.2-shiny` | `4.4.2-plumber` |
 | `22.04`        | `4.3.3`   |               | `4.3.3-build` | `4.3.3-shiny` | `4.3.3-plumber` |
 | `22.04`        | `4.2.3`   |               | `4.2.3-build` | `4.2.3-shiny` | `4.2.3-plumber` |
 | `22.04`        | `4.2.2`   |               | `4.2.2-build` | `4.2.2-shiny` | `4.2.2-plumber` |
 | `22.04`        | `4.2.1`   |               | `4.2.1-build` | `4.2.1-shiny` | `4.2.1-plumber` |
+
+**NOTE**: The published `4.3.3` and `4.2.3` images actually contain R `4.4.2`, since the version of
+`r-base-core` wasn't pinned when they were built.
 
 Previous versions for [`virtualstaticvoid/heroku-docker-r`][tags] are available 
 on [Docker Hub][dockerhub], including:

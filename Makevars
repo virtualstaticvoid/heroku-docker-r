@@ -1,5 +1,6 @@
-UBUNTU_VERSION:=22.04
-R_VERSION:=4.2.2
+R_VERSION:=4.6.2
+# older R versions stay on 24.04, newer versions use 26.04
+UBUNTU_VERSION:=$(if $(filter 4.4.% 4.5.%,$(R_VERSION)),24.04,26.04)
 CRAN_VERSION:=cran40
 
 MAINTAINER:=Chris Stefano <virtualstaticvoid@gmail.com>

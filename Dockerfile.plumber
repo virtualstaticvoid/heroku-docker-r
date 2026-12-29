@@ -11,7 +11,7 @@ RUN export DEBIAN_FRONTEND=noninteractive \
  && rm -rf /var/lib/apt/lists/*
 
 # install plumber
-RUN /usr/bin/R --no-save --slave -e "install.packages('plumber', clean=TRUE, quiet=TRUE)"
+RUN /usr/bin/R --no-save --slave -e "helpers.installPackages('plumber')"
 
 # on build, copy application files
 ONBUILD COPY . /app

@@ -186,7 +186,7 @@ local({
     ## an 'installed from source' version
 
     ## -- InstallAgent -- ##
-    installAgent <- "InstallAgent: packrat 0.9.1-1"
+    installAgent <- "InstallAgent: packrat 0.9.3"
 
     ## -- InstallSource -- ##
     installSource <- "InstallSource: source"

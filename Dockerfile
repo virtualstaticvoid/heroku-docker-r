@@ -5,13 +5,16 @@ ARG R_VERSION
 ARG CRAN_VERSION
 
 # Set default locale
-ENV LANG C.UTF-8
+ENV LANG=C.UTF-8
 
 # Set default timezone
-ENV TZ UTC
+ENV TZ=UTC
 
 # copy over helpers script
 COPY helpers.R /etc/R/helpers.R
+
+# copy over script for rebuilding recommended packages
+COPY recommended.R /etc/R/recommended.R
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -31,19 +34,19 @@ RUN apt-get update -q \
       libicu-dev \
       liblzma-dev \
       libpcre2-dev \
-      libpcre3-dev \
       libsodium-dev \
       libssl-dev \
+      libuv1-dev \
       libxml2-dev \
       locales \
       lsb-release \
       pandoc \
-      pandoc-citeproc \
       perl \
       software-properties-common \
       sudo \
       tzdata \
       wget \
+      xz-utils \
       zlib1g-dev \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
@@ -60,18 +63,6 @@ RUN distro=$(lsb_release -c | awk '{print $2}') \
  && echo "deb-src [signed-by=/etc/apt/keyrings/cloud.r-project.org.gpg] https://cloud.r-project.org/bin/linux/ubuntu ${distro}-$CRAN_VERSION/" >> /etc/apt/sources.list.d/cloud.r-project.org.list \
  && rm -rf $GNUPGHOME
 
-# add CRAN modules package configurations
-# https://launchpad.net/~c2d4u.team/+archive/ubuntu/c2d4u4.0+
-RUN distro=$(lsb_release -c | awk '{print $2}') \
- && keyid=6E12762B81063D17BDDD3142F142A4D99F16EB04 \
- && export GNUPGHOME="$(mktemp -d)" \
- && gpg --recv-keys --keyserver keyserver.ubuntu.com $keyid \
- && mkdir -p /etc/apt/keyrings \
- && gpg --export $keyid > /etc/apt/keyrings/c2d4u.team.gpg \
- && echo "deb [signed-by=/etc/apt/keyrings/c2d4u.team.gpg] https://ppa.launchpadcontent.net/c2d4u.team/c2d4u4.0+/ubuntu/ ${distro} main" > /etc/apt/sources.list.d/c2d4u.team.list \
- && echo "deb-src [signed-by=/etc/apt/keyrings/c2d4u.team.gpg] https://ppa.launchpadcontent.net/c2d4u.team/c2d4u4.0+/ubuntu/ ${distro} main" >> /etc/apt/sources.list.d/c2d4u.team.list \
- && rm -rf $GNUPGHOME
-
 # install TinyTeX
 RUN curl -sSL "https://yihui.org/tinytex/install-bin-unix.sh" | sh \
  && /root/.TinyTeX/bin/*/tlmgr path remove \
@@ -80,10 +71,14 @@ RUN curl -sSL "https://yihui.org/tinytex/install-bin-unix.sh" | sh \
  && /opt/TinyTeX/bin/*/tlmgr path add
 
 # install R
+# NOTE: r-base-core must be pinned too, since the other packages only depend on a minimum
+#  version of it, so apt would otherwise install the newest version of R available
 RUN apt-get update -q \
  && apt-get install -qy --no-install-recommends \
+      r-base-core=${R_VERSION}* \
       r-base-dev=${R_VERSION}* \
       r-recommended=${R_VERSION}* \
+ && Rscript /etc/R/recommended.R \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 
