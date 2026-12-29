@@ -53,6 +53,12 @@ test:
 	docker run --tty --rm $(IMAGE_TAG)-shiny R --no-save -e "capabilities()"
 	docker run --tty --rm $(IMAGE_TAG)-plumber R --no-save -e "capabilities()"
 
+	# check that the images contain the expected version of R
+	docker run --rm $(IMAGE_TAG) Rscript -e 'stopifnot(getRversion() == "$(R_VERSION)")'
+	docker run --rm $(IMAGE_TAG)-build Rscript -e 'stopifnot(getRversion() == "$(R_VERSION)")'
+	docker run --rm $(IMAGE_TAG)-shiny Rscript -e 'stopifnot(getRversion() == "$(R_VERSION)")'
+	docker run --rm $(IMAGE_TAG)-plumber Rscript -e 'stopifnot(getRversion() == "$(R_VERSION)")'
+
 	# run units
 	$(MAKE) -C test test
 

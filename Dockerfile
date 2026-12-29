@@ -13,6 +13,9 @@ ENV TZ=UTC
 # copy over helpers script
 COPY helpers.R /etc/R/helpers.R
 
+# copy over script for rebuilding recommended packages
+COPY recommended.R /etc/R/recommended.R
+
 ARG DEBIAN_FRONTEND=noninteractive
 
 # prerequisites
@@ -31,9 +34,9 @@ RUN apt-get update -q \
       libicu-dev \
       liblzma-dev \
       libpcre2-dev \
-      libpcre3-dev \
       libsodium-dev \
       libssl-dev \
+      libuv1-dev \
       libxml2-dev \
       locales \
       lsb-release \
@@ -43,6 +46,7 @@ RUN apt-get update -q \
       sudo \
       tzdata \
       wget \
+      xz-utils \
       zlib1g-dev \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
@@ -67,10 +71,14 @@ RUN curl -sSL "https://yihui.org/tinytex/install-bin-unix.sh" | sh \
  && /opt/TinyTeX/bin/*/tlmgr path add
 
 # install R
+# NOTE: r-base-core must be pinned too, since the other packages only depend on a minimum
+#  version of it, so apt would otherwise install the newest version of R available
 RUN apt-get update -q \
  && apt-get install -qy --no-install-recommends \
+      r-base-core=${R_VERSION}* \
       r-base-dev=${R_VERSION}* \
       r-recommended=${R_VERSION}* \
+ && Rscript /etc/R/recommended.R \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 

@@ -3,7 +3,7 @@ ARG BASE_IMAGE=provide-via-build-arg
 FROM $BASE_IMAGE
 
 # install shiny
-RUN /usr/bin/R --no-save --slave -e "install.packages('shiny', clean=TRUE, quiet=TRUE)"
+RUN /usr/bin/R --no-save --slave -e "helpers.installPackages('shiny')"
 
 # on build, copy application files
 ONBUILD COPY . /app

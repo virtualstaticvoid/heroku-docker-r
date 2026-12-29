@@ -21,7 +21,7 @@ build:
 	@rm .Rprofile || true
 
 	docker run --tty --rm --user "$(UID):$(GID)" \
-		--volume "$(PWD):/app" \
+		--volume "$(CURDIR):/app" \
 		--volume "$(SITE_LIB):/app/R/site-library" \
 		--env R_LIBS_SITE=/app/R/site-library \
 		--env R_LIBS_USER=/app/R/site-library \
